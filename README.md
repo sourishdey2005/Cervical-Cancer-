@@ -1,224 +1,226 @@
-Cervical Cancer Prediction using Machine Learning & Deep Learning
+```markdown
+# Cervical Cancer Prediction using Machine Learning & Deep Learning
 
-<img width="1582" height="620" alt="image" src="https://github.com/user-attachments/assets/f160029b-c99a-44d4-99df-c8af1bca6bf4" />
-
-1. Project Overview
+## 1. Project Overview
 
 Cervical cancer remains a leading cause of cancer-related mortality among women globally. According to WHO (2020), cervical cancer ranks fourth among all cancers affecting women, with 604,000 new cases and 342,000 deaths annually. Persistent infection with high-risk Human Papillomavirus (HPV) strains is the primary cause of cervical carcinogenesis. Early detection is pivotal: it dramatically increases survival rates and reduces treatment complexity.
 
-This project develops a sophisticated predictive framework combining classical machine learning, deep neural networks, and hybrid architectures to assess cervical cancer risk based on patient demographics, lifestyle factors, sexual history, and clinical test outcomes.
+This project develops a predictive framework combining classical machine learning, deep neural networks, convolutional neural networks, and hybrid architectures to assess biopsy-confirmed cervical cancer risk using patient demographics, lifestyle factors, medical/STD history, and clinical screening outcomes.
 
-Objectives:
+### Objectives
+* Predict biopsy-confirmed cervical cancer risk.
+* Handle complex real-world healthcare data (missing values, class imbalance, and noisy features).
+* Compare classical ML, deep learning (DNN, CNN), and hybrid models.
+* Optimize performance through hyperparameter tuning and regularization.
+* Provide model interpretability to highlight key risk factors.
 
-Predict biopsy-confirmed cervical cancer risk.
+---
 
-Handle complex real-world healthcare data (missing values, imbalance, noisy features).
+## 2. Medical & Biological Background
 
-Compare classical ML, deep learning (DNN, CNN), and hybrid models.
+### 2.1 Human Papillomavirus (HPV) & Pathogenesis
+HPV is a DNA virus responsible for nearly all cervical cancer cases. High-risk strains (such as HPV 16 and 18) integrate into host genomes, disrupting tumor suppressor pathways (p53 and Rb). Persistent infection leads to cervical intraepithelial neoplasia (CIN), which can progress to invasive cancer. Early identification of high-risk HPV infections supports timely intervention through screening and vaccination.
 
-Optimize performance through hyperparameter tuning and regularization.
+### 2.2 Risk Factors
+* **Demographic:** Age, education, parity, and socio-economic status.
+* **Behavioral:** Smoking, contraceptive use, sexual activity, and number of sexual partners.
+* **Medical History:** Previous STDs, abnormal cytology, and immunosuppression.
+* **Genetic Predisposition:** Mutations affecting cell cycle regulation.
+
+### 2.3 Diagnostic Tests
+* **Pap Smear (Cytology):** Detects precancerous changes in cervical cells.
+* **Hinselmann & Schiller Tests:** Colposcopic staining methods highlighting abnormal epithelium.
+* **Biopsy:** Gold standard for histopathological confirmation of cervical lesions.
 
-Provide model interpretability to highlight key risk factors.
+### 2.4 Importance of Early Detection
+Early detection yields high survival rates (>90% for localized disease), reduces the need for invasive treatment, and helps prevent progression to advanced stages with poor prognosis.
 
-2. Medical & Biological Background
-2.1 Human Papillomavirus (HPV) & Pathogenesis
+---
 
-HPV is a DNA virus responsible for nearly all cervical cancer cases. High-risk strains (HPV 16, 18) integrate into host genomes, disrupting tumor suppressor pathways (p53 and Rb). Persistent infection leads to cervical intraepithelial neoplasia (CIN), which can progress to invasive cancer.
+## 3. Dataset Deep Dive
+
+### 3.1 Overview
+The dataset contains **858 patient records** collected from Hospital Universitario de Caracas, with **Biopsy** as the target variable (definitive diagnosis):
 
-Clinical significance: Early identification of high-risk HPV infections allows timely intervention through screening and vaccination.
+| Feature Category | Examples |
+| :--- | :--- |
+| **Demographics** | Age, education, number of pregnancies |
+| **Lifestyle** | Smoking, contraceptive use |
+| **STD History** | HPV, HIV, syphilis |
+| **Medical Tests** | Cytology, Hinselmann, Schiller, Biopsy |
 
-2.2 Risk Factors
+### 3.2 Statistical Analysis
+* **Descriptive Statistics:** Mean, median, and standard deviation across numeric variables.
+* **Class Imbalance:** Positive biopsy outcomes represent less than 10% of the samples.
+* **Feature Correlations:** STD history and smoking show strong correlation with biopsy outcomes.
 
-Demographic: Age, education, parity, socio-economic status.
+### 3.3 Missingness & Bias
+* **Missing Values:** Median imputation for numeric features and mode imputation for categorical features to preserve clinically plausible values.
+* **Class Imbalance:** Addressed using SMOTE (Synthetic Minority Over-sampling Technique) on training data.
+
+### 3.4 Exploratory Data Analysis (EDA)
+* **Distributions & Outliers:** Histograms, KDE plots, and boxplots to examine skewness and outliers.
+* **Relationships & Multicollinearity:** Pair plots and correlation heatmaps to inspect feature interactions and collinearity.
+* **Dimensionality Reduction:** PCA and t-SNE to visualize separability between high-risk and low-risk patients.
+
+---
+
+## 4. Mathematical & Algorithmic Foundation
+
+### 4.1 Classical Machine Learning
+
+* **Logistic Regression (LR)**
+  * Binary classification using the sigmoid function:
+    $$\hat{y} = \sigma(w^T x + b) = \frac{1}{1 + e^{-(w^T x + b)}}$$
+  * Loss function (Binary Cross-Entropy):
+    $$L = -\frac{1}{N} \sum_{i=1}^{N} \left[ y_i \log(\hat{y}_i) + (1 - y_i) \log(1 - \hat{y}_i) \right]$$
+  * Serves as an interpretable baseline where coefficients indicate feature direction and strength.
+
+* **Random Forest (RF)**
+  * Ensemble of decision trees that reduces variance through bagging.
+  * Node impurity measured via Gini Impurity:
+    $$G = 1 - \sum_{i=1}^{C} p_i^2$$
+  * Captures non-linear relationships and handles missing data and noisy features robustly.
 
-Behavioral: Smoking, contraceptive use, sexual activity, number of sexual partners.
+* **XGBoost**
+  * Gradient boosting framework minimizing regularized objective loss using additive trees:
+    $$\hat{y}_i = \sum_{k=1}^{K} f_k(x_i), \quad f_k \in \mathcal{F}$$
+  * Uses tree regularization to control model complexity and prevent overfitting.
 
-Medical history: Previous STDs, abnormal cytology, immunosuppression.
+### 4.2 Deep Learning & Hybrid Architecture
 
-Genetic predisposition: Mutations affecting cell cycle regulation.
+* **Deep Neural Networks (DNN)**
+  * Stacked dense layers with non-linear activations:
+    $$h^{(l)} = \text{ReLU}\left(W^{(l)} h^{(l-1)} + b^{(l)}\right)$$
+  * Uses a sigmoid output unit for binary probability estimation, trained with Adam and learning rate scheduling.
 
-2.3 Diagnostic Tests
+* **Convolutional Neural Networks (CNN)**
+  * Treats tabular feature vectors as 1D sequences with 1D convolution operations:
+    $$y_i = \sum_{k=0}^{K-1} x_{i+k} w_k$$
+  * Applies MaxPooling to reduce dimensionality while retaining dominant signals.
 
-Pap smear (Cytology): Detects precancerous changes in cervical cells.
+* **Hybrid DNN + CNN**
+  * Parallel DNN and CNN branches extract complementary global and local feature representations, which are concatenated before final classification.
 
-Hinselmann & Schiller tests: Colposcopic staining methods highlighting abnormal epithelium.
+### 4.3 Regularization Techniques
 
-Biopsy: Gold standard; histopathological confirmation of cervical lesions.
+* **L2 Regularization (Ridge Penalty):**
+  $$L = L_0 + \lambda \sum w^2$$
+* **Dropout:** Randomly drops units during training to prevent co-adaptation and improve generalization.
 
-2.4 Importance of Early Detection
+---
 
-High survival rates (>90%) for localized disease.
+## 5. Optimization, Tuning & Evaluation Metrics
 
-Reduces the need for invasive treatment.
+### Hyperparameter Tuning & Training Callbacks
+* **Optuna:** Automated search over learning rate, dropout rate, number of layers, hidden units, tree depth (`max_depth`), and number of estimators.
+* **Callbacks:** `EarlyStopping`, `ReduceLROnPlateau`, and `ModelCheckpoint` to prevent overfitting and save best weights.
 
-Mitigates the progression to advanced stages with poor prognosis.
+### Evaluation Metrics
+* **Accuracy:**
+  $$\text{Accuracy} = \frac{TP + TN}{TP + FP + TN + FN}$$
+* **Precision:**
+  $$\text{Precision} = \frac{TP}{TP + FP}$$
+* **Recall (Sensitivity):**
+  $$\text{Recall} = \frac{TP}{TP + FN}$$
+* **F1-Score:**
+  $$\text{F1-Score} = 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$
+* **ROC-AUC & PR-AUC:** Threshold-independent performance across false positive rates and precision-recall trade-offs (especially informative under class imbalance).
+* **Confusion Matrix:** Tracks `TP`, `TN`, `FP`, and `FN`—minimizing false negatives (`FN`) is critical in clinical screening so high-risk patients are not missed.
 
-3. Dataset Deep Dive
-3.1 Overview
+---
 
-Dataset: 858 patient records, collected from Hospital Universitario de Caracas.
-Features:
+## 6. Results & Interpretation
 
-Feature Category	Examples
-Demographics	Age, education, number of pregnancies
-Lifestyle	Smoking, contraceptive use
-STD History	HPV, HIV, syphilis
-Medical Tests	Cytology, Hinselmann, Schiller, Biopsy
+| Model | Train Accuracy | Test Accuracy | Precision | Recall | F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Logistic Reg. | 91.2% | 89.5% | 0.75 | 0.70 | 0.72 |
+| Random Forest | 98.1% | 92.7% | 0.88 | 0.85 | 0.86 |
+| XGBoost | 99.5% | 95.3% | 0.92 | 0.91 | 0.91 |
+| DNN | 98.0% | 94.8% | 0.90 | 0.89 | 0.89 |
+| CNN | 97.5% | 94.5% | 0.89 | 0.88 | 0.88 |
+| Hybrid DNN+CNN | 99.2% | 95.7% | 0.93 | 0.92 | 0.92 |
 
-Target variable: Biopsy result (definitive diagnosis).
+* **Key Takeaways:** Hybrid DNN+CNN and XGBoost capture non-linear feature interactions effectively, with STD history, smoking, age, and number of pregnancies emerging as major risk indicators.
 
-3.2 Statistical Analysis
+---
 
-Descriptive statistics: Mean, median, standard deviation for numeric variables.
+## 7. Repository Structure
 
-Class imbalance: Positive biopsy results <10% of samples.
+```text
+Cervical-Cancer-Prediction/
+├── Dataset.zip
+├── LICENSE
+├── README.md
+├── cervical-cancer.ipynb
+├── cervical-cancer-model.ipynb
+├── logistic.joblib
+├── random_forest.joblib
+├── xgboost.joblib
+├── best_dnn_model.h5
+├── best_cervical_cancer_model_custom_dnn.h5
+├── best_cnn_model.h5
+├── cnn_tabular.h5
+├── best_hybrid_model.h5
+├── best_hybrid_fold1_model.h5
+└── best_hybrid_fold4_model.h5
 
-Feature correlations: STD history and smoking showed high correlation with biopsy outcomes.
+```
 
-3.3 Missingness & Bias
+---
 
-Missing values: Median imputation for numeric, mode for categorical features.
+## 8. Installation & Usage
 
-Biases: Skewed class distributions addressed using SMOTE.
+### 1. Clone the Repository
 
-Clinical relevance: Careful imputation ensures biologically plausible values.
+```bash
+git clone [https://github.com/sourishdey2005/Cervical-Cancer-.git](https://github.com/sourishdey2005/Cervical-Cancer-.git)
+cd Cervical-Cancer-
 
-3.4 Advanced Exploratory Data Analysis (EDA)
+```
 
-Histograms & KDEs to study skewness.
+### 2. Install Dependencies
 
-Pair plots to visualize feature interactions.
+```bash
+pip install pandas numpy seaborn matplotlib plotly scikit-learn xgboost lightgbm tensorflow optuna joblib
 
-Boxplots to detect outliers.
+```
 
-Correlation heatmaps to highlight multicollinearity.
+### 3. Run the Notebooks
 
-Dimensionality reduction: PCA & t-SNE to visualize separability of high-risk vs low-risk patients.
-
-
-
-
-
-Mathematical & Algorithmic Foundation
-4.1 Classical Machine Learning
-<img width="600" height="286" alt="image" src="https://github.com/user-attachments/assets/8e7c6f28-14a8-4ee2-9479-89e4c03f2a86" />
-
-
-<img width="528" height="405" alt="image" src="https://github.com/user-attachments/assets/2dd24a4e-d1f9-4dd1-bf9c-5bbd55ccfc24" />
-
-
-
-4.2 Deep Learning
-
-<img width="546" height="401" alt="image" src="https://github.com/user-attachments/assets/f27d1be0-ca78-4778-aa3f-c0fb1416b487" />
-
-
-Hybrid DNN + CNN
-
-Parallel branches capture complementary information.
-
-Concatenated representations improve predictive performance.
-
-
-5. Optimization & Hyperparameter Tuning
-
-Optuna used for automated hyperparameter search.
-
-Parameters tuned: learning rate, dropout rate, number of layers, units, max depth, tree count.
-<img width="377" height="84" alt="image" src="https://github.com/user-attachments/assets/97861195-4d22-48e3-b9d5-320cba2453ef" />
-
-
-Callbacks: EarlyStopping, ReduceLROnPlateau, ModelCheckpoint.
-
-
-Evaluation Metrics
-
-<img width="318" height="118" alt="image" src="https://github.com/user-attachments/assets/765115df-f33c-4fc5-a937-857b59d18c24" />
-
-
-
-ROC-AUC: Area under true positive rate vs false positive rate curve.
-
-PR-AUC: Area under precision-recall curve (especially relevant for imbalanced classes).
-
-Confusion Matrix: Detailed TP, TN, FP, FN breakdown; critical for assessing false negatives (high-risk cases).
-
-
-
-<img width="755" height="351" alt="image" src="https://github.com/user-attachments/assets/325ac85a-2c31-47f3-b707-62f640343781" />
-
-
-Key insights:
-
-Hybrid models and XGBoost excel due to ability to model non-linear interactions.
-
-Feature importance analysis: STD history, smoking, age, and number of pregnancies are major predictors.
-
-Clinically, minimizing false negatives is crucial (missing a high-risk patient can be life-threatening).
-
-8. Deployment Considerations
-
-MLOps pipeline: Preprocessing → Model training → Evaluation → Monitoring.
-
-Cloud deployment: AWS SageMaker, GCP AI Platform, or Azure ML.
-
-Model monitoring: Track drift, accuracy degradation, class imbalance over time.
-
-Explainability: SHAP, LIME for feature contribution visualization.
-
-Integration: Can be embedded into electronic health record (EHR) systems for real-time screening.
-
-9. Future Research Directions
-
-Multimodal learning: Combine imaging (Pap smears) and tabular data.
-
-Federated learning: Privacy-preserving model training across multiple hospitals.
-
-Transfer learning: Pretrained CNNs for histopathological images.
-
-Early-stage prediction: Predict progression from CIN1 → CIN3.
-
-Explainable AI: Incorporate domain-specific interpretations for clinical adoption.
-
-
-
-Installation & Usage
-
-# Install dependencies
-pip install pandas numpy seaborn matplotlib plotly scikit-learn xgboost lightgbm tensorflow tensorflow-addons optuna
-
-
-# Clone repo
-git clone https://github.com/yourusername/Cervical_Cancer_Prediction_with_ML.git
-
-cd Cervical_Cancer_Prediction_with_ML
-
-
-# Launch Jupyter Notebook
+```bash
 jupyter notebook
 
+```
 
+Open `cervical-cancer.ipynb` or `cervical-cancer-model.ipynb` to reproduce preprocessing, training, evaluation, and inference with the saved `.joblib` and `.h5` models.
 
+---
 
+## 9. Deployment & Future Research Directions
 
+### Deployment Considerations
 
+* **MLOps Pipeline:** End-to-end flow covering data preprocessing, model training, validation, monitoring, and EHR (Electronic Health Record) integration.
+* **Cloud & Monitoring:** Deployable on AWS SageMaker, GCP AI Platform, or Azure ML, with continuous monitoring for data/concept drift, class imbalance shifts, and performance degradation.
+* **Explainability:** Use SHAP and LIME to generate local and global feature explanations for clinical decision support.
 
-11. Conclusion
+### Future Research Directions
 
-This project demonstrates the application of machine learning and deep learning to predict cervical cancer risk using patient demographic, behavioral, and clinical data. By combining ensemble models (XGBoost) with deep architectures (Hybrid DNN+CNN), we achieved high precision and recall, making the framework suitable for potential clinical decision support systems.
+* **Multimodal Learning:** Combine structured clinical/tabular records with imaging (such as Pap smear or colposcopy images).
+* **Federated Learning:** Train models across multiple hospitals without sharing raw patient data.
+* **Transfer Learning & Early Progression:** Apply pretrained CNNs to histopathological imagery and model progression across CIN stages (`CIN1` → `CIN3`).
 
-Early detection remains vital: these models can assist healthcare providers, optimize screening resources, and save lives.
+---
 
+## 10. References
 
+1. World Health Organization (WHO): *Cervical Cancer Statistics*, 2020.
+2. *Cervical Cancer Risk Classification Dataset* (Hospital Universitario de Caracas / Kaggle).
+3. Chen, T., & Guestrin, C. (2016). *XGBoost: A Scalable Tree Boosting System*.
+4. *Optuna: A Next-generation Hyperparameter Optimization Framework*.
+5. *TensorFlow / Keras Documentation*.
 
-12. References
+```
 
-WHO: Cervical Cancer Statistics, 2020.
-
-Kaggle: Cervical Cancer Risk Classification Dataset.
-
-Chen, T., & Guestrin, C. (2016). "XGBoost: A Scalable Tree Boosting System."
-
-Optuna: Hyperparameter Optimization Framework.
-
-TensorFlow/Keras Documentation.
+```
